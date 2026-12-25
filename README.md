@@ -69,7 +69,7 @@ python3.14 tools/build.py
 
 构建脚本从 [Python 官方发布页](https://www.python.org/downloads/release/python-31411/) 对应的下载地址取得 Windows x64 嵌入版并核对 SHA-256。离线构建可传入 `--runtime /path/to/python-3.14.11-embed-amd64.zip`。Windows 包保留官方运行时及其 `runtime/LICENSE.txt`。
 
-构建结果在 `dist/`。源码包和便携包均按明确的文件清单生成。仓库附带 [GitHub Actions 示例](tools/check.yml.example)。需要自动测试时，将该文件复制到 `.github/workflows/check.yml`。启用后，工作流会在 Windows、macOS 和 Linux 上运行测试，在 Windows 上额外验证便携运行时，并生成构建产物。发布 Release 仍需手动操作。
+构建结果在 `dist/`。源码包和便携包均按明确的文件清单生成。[GitHub Actions](https://github.com/Unimend/codex-session-picker/actions/workflows/check.yml) 在 Windows、macOS 和 Linux 上运行测试，并在 Windows 上验证便携包。手动运行工作流时，可填写版本号（如 `v1.0.0`）验证已发布的 Windows 包。工作流只生成构建产物，不自动发布 Release。
 
 ## 许可证
 

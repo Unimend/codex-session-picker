@@ -1,0 +1,72 @@
+name: Test and package
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      test_release:
+        description: 'Also verify an existing Windows release (e.g. v1.0.0)'
+        required: false
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Run tests on synthetic sessions
+        run: python -m unittest discover -s tests -v
+      - name: Check browser JavaScript
+        run: node --check web/app.js
+      - name: Build packages
+        if: runner.os == 'Windows'
+        run: python tools/build.py
+      - name: Verify an existing release against GitHub's asset digest
+        if: runner.os == 'Windows' && inputs.test_release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.test_release }}
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected vX.Y.Z' }
+          $name = 'codex-session-picker-windows-x64.zip'
+          $assets = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG" | ConvertFrom-Json
+          $expected = ($assets.assets | Where-Object name -eq $name).digest
+          if (!$expected) { throw 'Missing asset digest' }
+          gh release download $env:RELEASE_TAG -R $env:GITHUB_REPOSITORY -p $name --dir released
+          $actual = (Get-FileHash "released/$name" -Algorithm SHA256).Hash
+          if ("sha256:$actual" -ne $expected) { throw 'Release checksum mismatch' }
+      - name: Test portable Windows runtime and packaged code
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($dir in @('dist', 'released')) {
+            if (!(Test-Path $dir)) { continue }
+            $folder = "portable-$dir"
+            Expand-Archive "$dir/codex-session-picker-windows-x64.zip" $folder
+            Push-Location "$folder/codex-session-picker"
+            .\runtime\python.exe -I -B -X utf8 app.py --help
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            .\runtime\python.exe -I -B -X utf8 -c "import sys, pathlib, unittest; sys.path.insert(0, str(pathlib.Path.cwd())); t=unittest.defaultTestLoader.discover('../../tests'); assert t.countTestCases()>0; sys.exit(not unittest.TextTestRunner(verbosity=2).run(t).wasSuccessful())"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            Pop-Location
+          }
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: codex-session-picker
+          path: dist/
+          if-no-files-found: error

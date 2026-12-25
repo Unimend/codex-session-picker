@@ -25,7 +25,7 @@ SOURCE = COMMON + [
     "start.command",
     ".gitignore",
     ".gitattributes",
-    "tools/check.yml.example",
+    ".github/workflows/check.yml",
     "tests/test_app.py",
     "tools/build.py",
 ]
