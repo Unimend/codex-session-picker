@@ -1,0 +1,22 @@
+# Ignore by default. Never stage user logs, exports, caches or bundled runtimes.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/SECURITY.md
+!/app.py
+!/start.command
+!/Start.cmd
+!/tests/
+!/tests/test_app.py
+!/web/
+!/web/app.js
+!/web/index.html
+!/web/style.css
+!/tools/
+!/tools/build.py
+!/.github/
+!/.github/workflows/
+!/tools/check.yml.example
+!/.github/workflows/check.yml

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex Session Picker · 会话迁移助手</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg width="29" height="29" viewBox="0 0 28 28">
+          <path
+            d="M12 4H6a2 2 0 0 0-2 2v13h4v5l6-5h7a2 2 0 0 0 2-2v-4M14 13 23 4m-7 0h7v7"
+          />
+        </svg>
+      </div>
+      <div class="flex">
+        <h1>Codex 会话迁移助手</h1>
+        <p class="muted" id="meta">正在读取本地清单…</p>
+      </div>
+      <div class="small line">
+        <svg width="15" height="16" viewBox="0 0 18 18">
+          <rect x="3" y="7" rx="2" width="12" height="9" />
+          <path d="M6 7V5a3 3 0 0 1 6 0v2M9 11v1" /></svg
+        >仅在本机处理
+      </div>
+      <button id="refresh" title="重新扫描本地会话">刷新清单</button>
+    </header>
+    <p id="warning" role="status" hidden></p>
+    <div class="bar">
+      <label class="search flex"
+        ><svg width="18" height="18" viewBox="0 0 20 20">
+          <circle cx="8" cy="8" r="6" />
+          <path d="m13 13 5 5" /></svg
+        ><input
+          id="q"
+          type="search"
+          placeholder="搜索项目、标题、文件夹或会话 ID"
+          aria-label="搜索对话"
+      /></label>
+      <div class="pills" id="filters">
+        <button class="on" data-tab="all">未归档</button
+        ><button data-tab="any">含归档</button
+        ><button data-tab="archive">已归档</button
+        ><button data-tab="split">分段 / 分支</button>
+      </div>
+      <select id="month" aria-label="创建月份">
+        <option value="">全部月份</option></select
+      ><select id="sort" aria-label="排序">
+        <option value="mtime">最近更新</option>
+        <option value="created">最新创建</option>
+        <option value="old">最早创建</option>
+        <option value="size">从大到小</option>
+      </select>
+    </div>
+    <div class="frame">
+      <aside aria-label="项目列表">
+        <div id="sources"></div>
+        <div class="small">
+          <span id="groupCount">项目</span><span id="groupTip">未归档</span>
+        </div>
+        <div id="folders"></div>
+      </aside>
+      <section>
+        <div class="row head">
+          <input
+            type="checkbox"
+            id="all"
+            aria-label="勾选当前筛选结果"
+            title="勾选当前筛选结果"
+          /><span id="scope">对话标题</span><span class="model">模型</span
+          ><span>最近更新</span
+          ><span title="本机的原始文件大小，部分文件已压缩">本机大小</span>
+        </div>
+        <main id="list"></main>
+      </section>
+    </div>
+    <footer>
+      <div class="flex">
+        <strong id="count">已选 0 条</strong>
+        <p class="small" id="status">勾选会保存在这台电脑上</p>
+      </div>
+      <button class="link" id="clear" disabled>清空选择</button
+      ><button class="primary" id="next" disabled>核对并导出　→</button>
+    </footer>
+    <dialog id="confirm">
+      <h2 id="reviewTitle">核对已选对话</h2>
+      <p class="muted">
+        只打包已勾选的对话，原文件保持不变，不会复制项目目录。ZIP
+        保存在本机，不加密。
+      </p>
+      <label class="choice"
+        ><input type="radio" name="mode" id="textMode" checked /> 仅对话文字 ·
+        Markdown
+        <p>
+          提取提问与回复，方便阅读。不含独立的工具日志和图片，不能直接恢复会话。
+        </p></label
+      >
+      <label class="choice"
+        ><input type="radio" name="mode" id="raw" /> 原始日志 ＋ 可提取的问答
+        <p>
+          保留日志中的工具输出、代码、图片与路径。分支或分段记录可能缺少完整文字，无法保证在其他客户端续聊。
+        </p></label
+      >
+      <div id="review"></div>
+      <p id="note"></p>
+      <label class="line" id="oklabel"
+        ><input
+          type="checkbox"
+          id="ok"
+        />我已检查所选内容，确认有权导出这些记录。</label
+      >
+      <div id="progress" role="status"></div>
+      <div class="line">
+        <button id="back">返回选择</button>
+        <div class="flex"></div>
+        <button id="scan">检查敏感信息</button
+        ><button class="primary" id="export" disabled>导出 ZIP</button>
+      </div>
+    </dialog>
+    <dialog id="done">
+      <h2>已保存到本机</h2>
+      <p id="filename"></p>
+      <div class="line">
+        <button id="close">完成</button
+        ><button class="primary" id="reveal">打开所在文件夹</button>
+      </div>
+    </dialog>
+  </body>
+</html>
